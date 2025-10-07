@@ -1,37 +1,69 @@
-<form action="action_page.php">
-  <div class="container">
-    <h1>New user Register for DevOps Learning</h1>
-    <p>Please fill in this form to create an account.</p>
-    <hr>
-     
-    <label for="Name"><b>Enter Name</b></label>
-    <input type="text" placeholder="Enter Full Name" name="Name" id="Name" required>
-    <br>
-    
-    <label for="mobile"><b>Enter mobile</b></label>
-    <input type="text" placeholder="Enter moible number" name="mobile" id="mobile" required>
-    <br>
+<html>
+  <head>
+    <title>Options Trading</title>
+    <style>
+      body { font-family: Arial, sans-serif; margin: 40px; }
+      .card { border: 1px solid #ddd; padding: 16px; border-radius: 8px; margin-bottom: 24px; }
+      label { display: inline-block; width: 140px; }
+      input, select { padding: 6px 8px; margin: 6px 0; }
+      button { padding: 8px 12px; }
+      pre { background: #f8f8f8; padding: 12px; border-radius: 6px; }
+    </style>
+    <script>
+      async function priceOption() {
+        const type = document.getElementById('type').value;
+        const spot = document.getElementById('spot').value;
+        const strike = document.getElementById('strike').value;
+        const rate = document.getElementById('rate').value;
+        const vol = document.getElementById('vol').value;
+        const t = document.getElementById('t').value;
+        const params = new URLSearchParams({ type, spot, strike, rate, vol, t });
+        const resp = await fetch('api/pricing?' + params.toString());
+        const data = await resp.json();
+        document.getElementById('pricingResult').textContent = JSON.stringify(data, null, 2);
+      }
+      async function placeOrder() {
+        const resp = await fetch('api/orders', { method: 'POST' });
+        const data = await resp.json();
+        document.getElementById('orderResult').textContent = JSON.stringify(data, null, 2);
+      }
+      async function loadPositions() {
+        const resp = await fetch('api/positions');
+        const data = await resp.json();
+        document.getElementById('positionsResult').textContent = JSON.stringify(data, null, 2);
+      }
+    </script>
+  </head>
+  <body onload="loadPositions()">
+    <h1>Stock Option Trading Platform</h1>
 
-    <label for="email"><b>Enter Email</b></label>
-    <input type="text" placeholder="Enter Email" name="email" id="email" required>
-    <br>
+    <div class="card">
+      <h3>Price an Option</h3>
+      <div>
+        <label>Type</label>
+        <select id="type">
+          <option value="call">CALL</option>
+          <option value="put">PUT</option>
+        </select>
+      </div>
+      <div><label>Spot price</label><input id="spot" type="number" step="any" value="100" /></div>
+      <div><label>Strike price</label><input id="strike" type="number" step="any" value="100" /></div>
+      <div><label>Risk-free rate</label><input id="rate" type="number" step="any" value="0.01" /></div>
+      <div><label>Volatility (sigma)</label><input id="vol" type="number" step="any" value="0.2" /></div>
+      <div><label>Time to expiry (years)</label><input id="t" type="number" step="any" value="1" /></div>
+      <div><button onclick="priceOption()">Calculate</button></div>
+      <pre id="pricingResult">{}</pre>
+    </div>
 
-    <label for="psw"><b>Password</b></label>
-    <input type="password" placeholder="Enter Password" name="psw" id="psw" required>
-    <br>
+    <div class="card">
+      <h3>Place Order</h3>
+      <button onclick="placeOrder()">Submit Example Order</button>
+      <pre id="orderResult">{}</pre>
+    </div>
 
-    <label for="psw-repeat"><b>Repeat Password</b></label>
-    <input type="password" placeholder="Repeat Password" name="psw-repeat" id="psw-repeat" required>
-    <hr>
-    <br>
-    <p>By creating an account you agree to our <a href="#">Terms & Privacy</a>.</p>
-    <button type="submit" class="registerbtn">Register</button>
-  </div>
-  <div class="container signin">
-    <p>Already have an account? <a href="#">Sign in</a>.</p>
-  </div>
-
-   <h1> Thankyou, Happy Learning </h1>
-
-  
-</form>
+    <div class="card">
+      <h3>Positions</h3>
+      <pre id="positionsResult">{}</pre>
+    </div>
+  </body>
+</html>
